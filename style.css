@@ -34,9 +34,21 @@ body {
   gap: 1rem;
 }
 .page-header { padding-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
+.page-heading { min-width: 0; }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(1.6rem, 3.8vw, 3rem); letter-spacing: -0.045em; line-height: 1.08; }
 h2 { font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+.luna-caption {
+  max-width: 33rem;
+  margin-top: 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  background: var(--gold-ink);
+  color: var(--gold);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.luna-caption strong { display: block; margin-bottom: 0.1rem; }
 
 button, input, select, textarea { font: inherit; }
 button {
