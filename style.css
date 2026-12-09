@@ -34,21 +34,49 @@ body {
   gap: 1rem;
 }
 .page-header { padding-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
-.page-heading { min-width: 0; }
-h1, h2, p { margin: 0; }
-h1 { font-size: clamp(1.6rem, 3.8vw, 3rem); letter-spacing: -0.045em; line-height: 1.08; }
-h2 { font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
-.luna-caption {
-  max-width: 33rem;
-  margin-top: 0.7rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.55rem;
-  background: var(--gold-ink);
-  color: var(--gold);
-  font-size: 0.86rem;
-  line-height: 1.45;
+.page-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  min-width: 0;
+  font-size: clamp(1.6rem, 3.8vw, 3rem);
 }
-.luna-caption strong { display: block; margin-bottom: 0.1rem; }
+h1, h2, p { margin: 0; }
+h1 { font-size: inherit; letter-spacing: -0.045em; line-height: 1.08; }
+h2 { font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+.luna-portrait {
+  display: block;
+  flex: none;
+  width: 1.48em;
+  height: 1.08em;
+  --luna-fur: #1a1a1a;
+  --luna-spot: white;
+  --luna-bow: var(--emerald);
+  --luna-contour: color-mix(in srgb, var(--luna-fur) 66%, var(--gold-ink));
+}
+.luna-fur { fill: var(--luna-fur); }
+.luna-spot { fill: var(--luna-spot); }
+.luna-contour {
+  stroke: var(--luna-contour);
+  stroke-width: 1.8;
+}
+.luna-satin-base { stop-color: var(--luna-bow); }
+.luna-satin-light { stop-color: color-mix(in srgb, var(--luna-bow) 72%, var(--luna-spot)); }
+.luna-satin-shadow { stop-color: color-mix(in srgb, var(--luna-bow) 62%, var(--luna-fur)); }
+.luna-bow { stroke: var(--luna-bow); stroke-width: 0.8; stroke-linejoin: round; }
+.luna-eye {
+  fill: var(--gold);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: luna-blink 3.6s ease-in-out infinite;
+}
+@keyframes luna-blink {
+  0%, 88%, 96%, 100% { transform: scaleY(1); }
+  91.5%, 92.5% { transform: scaleY(0.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .luna-eye { animation: none; }
+}
 
 button, input, select, textarea { font: inherit; }
 button {
@@ -155,6 +183,7 @@ textarea { resize: vertical; }
 
 @media (width < 560px) {
   .page-header { align-items: flex-start; flex-direction: column; gap: 0.8rem; padding-bottom: 1rem; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
   .week-toolbar { gap: 0.5rem; }
   .week-controls { gap: 0.2rem; }
   .week-controls button { padding-inline: 0.45rem; min-width: 2rem; }

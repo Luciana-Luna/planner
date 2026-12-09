@@ -1,5 +1,16 @@
 'use strict';
 
+const LUNA_FUR = '#1A1A1A';
+const LUNA_SPOT = '#FFFFFF';
+const LUNA_BOW = '#1B5E4F';
+
+const lunaPortrait = document.getElementById('luna-portrait');
+if (lunaPortrait) {
+  lunaPortrait.style.setProperty('--luna-fur', LUNA_FUR);
+  lunaPortrait.style.setProperty('--luna-spot', LUNA_SPOT);
+  lunaPortrait.style.setProperty('--luna-bow', LUNA_BOW);
+}
+
 const storageKey = 'weekly-planner';
 const storageVersion = 1;
 const zones = { freelance: 'Фриланс', home: 'Быт', luna: 'Луна' };
