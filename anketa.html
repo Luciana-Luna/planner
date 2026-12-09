@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Анкета для недельного планировщика</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, system-ui, sans-serif;
+      color: #26211f;
+      background: #f8f5ef;
+      accent-color: #7b1e2f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 2rem, 46rem); margin: 0 auto; padding: 2.5rem 0 3rem; }
+    h1 { margin: 0; color: #7b1e2f; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; }
+    p { line-height: 1.55; }
+    header { margin-bottom: 2rem; }
+    fieldset {
+      min-width: 0;
+      margin: 0 0 1.5rem;
+      padding: 1rem;
+      border: 1px solid #d6cdc2;
+      border-radius: 0.8rem;
+      background: #fffdf9;
+    }
+    legend { padding: 0 0.45rem; font-weight: 700; color: #1b5e4f; }
+    label.option {
+      display: flex;
+      gap: 0.65rem;
+      align-items: baseline;
+      padding: 0.55rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      line-height: 1.45;
+    }
+    label.option:hover, label.option:focus-within { background: #f6efe5; }
+    input[type="radio"] { flex: none; margin: 0; }
+    .badge {
+      display: inline-block;
+      margin-left: 0.35rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 1rem;
+      color: #3a2e1a;
+      background: #f1e2b8;
+      font-size: 0.8em;
+      font-weight: 650;
+    }
+    .comment-label { display: block; margin: 0.8rem 0 0.35rem; font-size: 0.9em; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 3.25rem;
+      resize: vertical;
+      border: 1px solid #a99c90;
+      border-radius: 0.4rem;
+      padding: 0.65rem;
+      font: inherit;
+      color: inherit;
+      background: #fff;
+    }
+    :focus-visible { outline: 2px solid #7b1e2f; outline-offset: 3px; }
+    button {
+      padding: 0.8rem 1.15rem;
+      border: 0;
+      border-radius: 0.45rem;
+      background: #7b1e2f;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #status { margin: 0.7rem 0 0; }
+    #storage-warning { color: #7b1e2f; }
+    #manual-copy textarea { min-height: 12rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Анкета для недельного планировщика</h1>
+      <p>Выберите по одному варианту и при желании добавьте комментарий. Если у вас свой вариант, выберите ближайший и опишите, как должно работать. Анкета сохраняет ответы в этом браузере по мере заполнения.</p>
+      <p id="storage-warning" role="alert" hidden>Браузер не даёт сохранить черновик. Скопируйте ответы перед закрытием страницы.</p>
+    </header>
+    <form id="survey">
+      <div id="questions"></div>
+      <button type="submit">Я ответил на всё</button>
+      <p id="status" role="status"></p>
+      <div id="manual-copy" hidden>
+        <label class="comment-label" for="answer-text">Текст всех ответов</label>
+        <textarea id="answer-text" readonly></textarea>
+      </div>
+    </form>
+    <noscript>Для заполнения анкеты, сохранения и копирования ответов включите JavaScript.</noscript>
+  </main>
+  <script>
+    const questions = [
+      {
+        id: 'recurrence',
+        title: 'Какие настройки нужны для регулярных задач?',
+        options: [
+          'Каждые N дней от выбранной даты, по дням недели, по числу месяца и ежегодно по дате.',
+          'Каждые N дней от выбранной даты и по дням недели. Ежемесячные и ежегодные задачи добавляю вручную.',
+          'Только каждые N дней от выбранной даты.'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'layout',
+        title: 'Где в сетке показывать регулярные задачи без времени?',
+        options: [
+          'В отдельной строке «Без времени» над утром, днём и вечером.',
+          'В выбранном блоке «Утро», «День» или «Вечер». Блок задаю в шаблоне без указания часов.',
+          'В начале блока «Утро».'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'time-blocks',
+        title: 'Как распределять разовые задачи по утру, дню и вечеру?',
+        options: [
+          'По времени задачи. Утро до 12:00, день с 12:00 до 17:59, вечер с 18:00.',
+          'По времени задачи, но границы блоков я задаю в настройках.',
+          'Выбираю блок вручную независимо от указанного времени.'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'wine-limit',
+        title: 'Как выбрать одну задачу фриланса, если на день претендуют несколько?',
+        options: [
+          'Оставить задачу, которая уже стояла в этот день. Для остальных предложить ближайшие свободные дни и дать мне их подтвердить.',
+          'Оставить задачу, которую я выберу. Остальные автоматически разложить по ближайшим свободным дням, сохранив время у разовых.',
+          'Оставить задачу с ближайшим сроком. Остальные автоматически разложить по ближайшим свободным дням, сохранив время у разовых.'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'missed',
+        title: 'Когда считать задачу пропущенной?',
+        options: [
+          'Разовую — после указанного времени, регулярную — на следующий день, если я не отметил выполнение.',
+          'Любую — на следующий день, если я не отметил выполнение.',
+          'Только когда я нажму «Пропущено».'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'luna-care',
+        title: 'Что делать с обычной задачей Луны после второго пропуска?',
+        options: [
+          'После первого пропуска перенести её на следующий день. После второго выделить как просроченную, пока я не выполню или не закрою её.',
+          'После первого пропуска перенести её на следующий день. После второго закрыть как пропущенную.',
+          'При первом пропуске предложить перенос на следующий день. После второго показать задачу в списке просроченных.'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'luna-appointment',
+        title: 'Как показать звонок в клинику, если время прививки прошло?',
+        options: [
+          'Показать в этом дне золотое действие «Позвонить в клинику». Я отмечу звонок и назначу новую дату прививки.',
+          'Оставить прививку в сетке и добавить к ней подсказку «Позвонить в клинику сегодня».',
+          'Попросить меня сразу выбрать новое время звонка и создать разовую задачу на сегодня.'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'recurrence-after-move',
+        title: 'Менять ли следующие даты регулярной задачи после переноса?',
+        options: [
+          'Нет. Перенос касается только одной задачи, следующие даты берутся из шаблона.',
+          'Для повторов каждые N дней — да, отсчёт начинается с даты выполнения. Остальные даты остаются по шаблону.',
+          'Спрашивать при каждом переносе, менять ли следующие даты.'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'overdue-other',
+        title: 'Что делать с просроченными задачами фриланса и быта?',
+        options: [
+          'Пометить как просроченные и дать кнопки «Выполнено» и «Перенести».',
+          'Автоматически перенести на ближайший подходящий день с учётом ограничения для фриланса.',
+          'Оставить в исходном дне и пометить как просроченные. Переносить можно при редактировании.'
+        ],
+        recommended: 0
+      },
+      {
+        id: 'editing-recurring',
+        title: 'Как редактировать задачу из шаблона?',
+        options: [
+          'Спрашивать, изменить только эту задачу или эту и все следующие.',
+          'В сетке изменять только эту задачу. Для следующих открывать шаблон.',
+          'Любое изменение задачи из шаблона применять ко всем будущим датам.'
+        ],
+        recommended: 0
+      }
+    ];
+
+    const storageKey = 'weekly-planner-anketa-v1';
+    const form = document.getElementById('survey');
+    const container = document.getElementById('questions');
+    const status = document.getElementById('status');
+    const storageWarning = document.getElementById('storage-warning');
+    const manualCopy = document.getElementById('manual-copy');
+    const answerText = document.getElementById('answer-text');
+
+    let saved = {};
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      if (stored && typeof stored === 'object') saved = stored;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) storageWarning.hidden = false;
+    }
+
+    for (const question of questions) {
+      const fieldset = document.createElement('fieldset');
+      const legend = document.createElement('legend');
+      legend.textContent = question.title;
+      fieldset.append(legend);
+
+      question.options.forEach((option, index) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = question.id;
+        radio.value = String(index);
+        radio.required = true;
+        radio.checked = saved[question.id]?.choice === radio.value;
+        const caption = document.createElement('span');
+        caption.textContent = option;
+        if (index === question.recommended) {
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = 'советую';
+          caption.append(' ', badge);
+        }
+        label.append(radio, caption);
+        fieldset.append(label);
+      });
+
+      const comment = document.createElement('textarea');
+      comment.id = comment.name = question.id + '-comment';
+      comment.value = saved[question.id]?.comment ?? '';
+      const commentLabel = document.createElement('label');
+      commentLabel.className = 'comment-label';
+      commentLabel.htmlFor = comment.id;
+      commentLabel.textContent = 'Комментарий (по желанию)';
+      fieldset.append(commentLabel, comment);
+      container.append(fieldset);
+    }
+
+    function readAnswers() {
+      const data = new FormData(form);
+      return Object.fromEntries(questions.map(({ id }) => [
+        id, { choice: data.get(id), comment: data.get(id + '-comment') }
+      ]));
+    }
+
+    form.addEventListener('input', () => {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(readAnswers()));
+        storageWarning.hidden = true;
+      } catch {
+        storageWarning.hidden = false;
+      }
+      status.textContent = '';
+      manualCopy.hidden = true;
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const answers = readAnswers();
+      const sections = questions.map(({ id, title, options }, index) => {
+        const { choice, comment } = answers[id];
+        return [
+          (index + 1) + '. ' + title,
+          'Ответ: ' + options[Number(choice)],
+          'Комментарий: ' + (comment.trim() || '—')
+        ].join('\n');
+      });
+      answerText.value = ['Анкета для недельного планировщика', ...sections].join('\n\n');
+      try {
+        await navigator.clipboard.writeText(answerText.value);
+        manualCopy.hidden = true;
+        status.textContent = 'Ответы скопированы. Вставьте их одним сообщением в чат.';
+      } catch {
+        manualCopy.hidden = false;
+        answerText.focus();
+        answerText.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          // The selected text remains available for manual copying.
+        }
+        status.textContent = copied
+          ? 'Ответы скопированы. Вставьте их одним сообщением в чат.'
+          : 'Браузер не разрешил автоматическое копирование. Нажмите Ctrl+C, чтобы скопировать выделенный текст.';
+      }
+    });
+  </script>
+</body>
+</html>

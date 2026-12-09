@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Планировщик — оформление и уточнения</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, system-ui, sans-serif;
+      color: #26211f;
+      background: #f8f5ef;
+      accent-color: #7b1e2f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 2rem, 46rem); margin: 0 auto; padding: 2.5rem 0 3rem; }
+    h1 { margin: 0; color: #7b1e2f; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; }
+    p { line-height: 1.55; }
+    header { margin-bottom: 2rem; }
+    fieldset {
+      min-width: 0;
+      margin: 0 0 1.5rem;
+      padding: 1rem;
+      border: 1px solid #d6cdc2;
+      border-radius: 0.8rem;
+      background: #fffdf9;
+    }
+    legend { padding: 0 0.45rem; font-weight: 700; color: #1b5e4f; }
+    label.option {
+      display: flex;
+      gap: 0.65rem;
+      align-items: baseline;
+      padding: 0.55rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      line-height: 1.45;
+    }
+    label.option:hover, label.option:focus-within { background: #f6efe5; }
+    input[type="radio"] { flex: none; margin: 0; }
+    .preview {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: min(100%, 15rem);
+      margin-top: 0.45rem;
+      padding: 0.3rem;
+      border: 1px solid #ded4c9;
+      background: #faf6ee;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .preview-day { display: grid; gap: 0.25rem; padding: 0.3rem; }
+    .preview-day + .preview-day { border-left: 1px solid #ded4c9; }
+    .preview-task { display: block; height: 0.65rem; border-radius: 0.15rem; }
+    .preview-task.work { background: #7b1e2f; }
+    .preview-task.home { background: #1b5e4f; }
+    .preview-task.luna { background: #c9a84c; }
+    .preview.contrast { border-color: #322c2a; background: #fff; }
+    .preview.contrast .preview-day + .preview-day { border-color: #322c2a; }
+    .preview.contrast .preview-task { border-radius: 0; }
+    .preview.paper { border-radius: 0.65rem; background: #f6ead3; }
+    .preview.paper .preview-day { padding: 0.45rem 0.3rem; }
+    .preview.paper .preview-task { height: 0.9rem; border-radius: 0.35rem; }
+    .badge {
+      display: inline-block;
+      margin-left: 0.35rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 1rem;
+      color: #3a2e1a;
+      background: #f1e2b8;
+      font-size: 0.8em;
+      font-weight: 650;
+    }
+    .comment-label { display: block; margin: 0.8rem 0 0.35rem; font-size: 0.9em; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 3.25rem;
+      resize: vertical;
+      border: 1px solid #a99c90;
+      border-radius: 0.4rem;
+      padding: 0.65rem;
+      font: inherit;
+      color: inherit;
+      background: #fff;
+    }
+    :focus-visible { outline: 2px solid #7b1e2f; outline-offset: 3px; }
+    button {
+      padding: 0.8rem 1.15rem;
+      border: 0;
+      border-radius: 0.45rem;
+      background: #7b1e2f;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #status { margin: 0.7rem 0 0; }
+    #storage-warning { color: #7b1e2f; }
+    #manual-copy textarea { min-height: 12rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Планировщик — оформление и уточнения</h1>
+      <p>Первая анкета уже учтена. Здесь вопросы об оформлении и ситуациях, для которых ещё нужно выбрать правило. Выберите по одному варианту и при желании добавьте комментарий. Если у вас свой вариант, выберите ближайший и опишите, как должно работать. Анкета сохраняет ответы в этом браузере по мере заполнения.</p>
+      <p id="storage-warning" role="alert" hidden>Браузер не даёт сохранить черновик. Скопируйте ответы перед закрытием страницы.</p>
+    </header>
+    <form id="survey">
+      <div id="questions"></div>
+      <button type="submit">Я ответил на всё</button>
+      <p id="status" role="status"></p>
+      <div id="manual-copy" hidden>
+        <label class="comment-label" for="answer-text">Текст всех ответов</label>
+        <textarea id="answer-text" readonly></textarea>
+      </div>
+    </form>
+    <noscript>Для заполнения анкеты, сохранения и копирования ответов включите JavaScript.</noscript>
+  </main>
+  <script>
+    const questions = [
+  {
+    "id": "appearance",
+    "title": "Какое оформление вам ближе?",
+    "options": [
+      "Спокойное и светлое. Тёплый фон, тонкие линии сетки, цветные карточки задач. Свободные дни легко заметить.",
+      "Графичное и контрастное. Белый фон, чёткие линии сетки и плотные цветные карточки.",
+      "Как бумажный ежедневник. Кремовый фон, мягкие рамки и просторные карточки с заметными заголовками дней."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "narrow-screen",
+    "title": "Как показывать неделю на узком экране?",
+    "options": [
+      "Один выбранный день и полоса из семи кнопок для переключения. На широком экране видна вся неделя.",
+      "Вся неделя в горизонтальной прокрутке. На экране видны один или несколько соседних дней.",
+      "Список из семи дней сверху вниз. У каждого свои блоки «Без времени», «Утро», «День» и «Вечер»."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "task-fields",
+    "title": "Какие подробности нужны в карточке задачи?",
+    "options": [
+      "Название и одно необязательное поле «Заметка». В заметку можно вписать адрес, вес, ссылку или номер заказа.",
+      "Название и отдельные необязательные поля «Место» и «Заметка».",
+      "Только название. При необходимости впишу детали в него."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "short-month",
+    "title": "Что делать с датой, которой нет в календаре, например с 31-м числом в апреле или 29 февраля в обычном году?",
+    "options": [
+      "Поставить задачу на последний день этого месяца. Когда нужное число снова есть, использовать его.",
+      "Пропустить это появление задачи, а следующий повтор оставить по расписанию.",
+      "Ежемесячный повтор ставить на последний день месяца, а ежегодный переносить на 1 марта."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "freelance-repeat-conflict",
+    "title": "Что делать, когда повтор фриланса выпал на день, где уже стоит другая задача фриланса?",
+    "options": [
+      "Оставить занятую дату за прежней задачей. Повтор показать в списке «Нужно назначить день» и предложить ближайший свободный день позже исходного. Каждый перенос подтверждаю отдельно.",
+      "Оставить занятую дату за прежней задачей. Повтор показать в списке «Нужно назначить день», а свободный день я найду сам."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "luna-overlap",
+    "title": "Что делать, если перенесённая задача Луны совпала со следующим повтором того же шаблона?",
+    "options": [
+      "Показать обе задачи отдельно. Даты шаблона сохраняются, выполнение каждой отмечаю отдельно.",
+      "Показать одну карточку и по отметке выполнения закрывать обе задачи."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "luna-catch-up",
+    "title": "Что делать с обычной задачей Луны, если вы открыли планировщик после обоих сроков?",
+    "options": [
+      "Считать вторым сроком день сразу после исходной даты. Если этот день уже прошёл, сразу показать задачу просроченной.",
+      "Выделить один день на выполнение после того, как я впервые увижу пропуск. Если снова пропущу, показать задачу просроченной."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "clinic-kind",
+    "title": "Для каких задач Луны нужен особый сценарий «Позвонить в клинику»?",
+    "options": [
+      "Для разовой задачи Луны с отметкой «Запись в клинику». Это может быть прививка или другой приём. Для регулярных напоминаний действует обычный перенос.",
+      "Только для разовой задачи Луны с отметкой «Прививка». Другие визиты обрабатываются как обычные задачи Луны."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "clinic-late",
+    "title": "Где показать звонок, если вы открыли планировщик на следующий день после пропущенной записи в клинику?",
+    "options": [
+      "Оставить золотое действие в исходном дне и показать его в списке просроченных на текущей неделе, пока я не отмечу звонок.",
+      "Оставить золотое действие в исходном дне. Чтобы увидеть его, я сам открою ту неделю."
+    ],
+    "recommended": 0
+  },
+  {
+    "id": "template-stop",
+    "title": "Что должно происходить, когда регулярная задача больше не нужна?",
+    "options": [
+      "Дать убрать одно появление или остановить повторы с выбранной даты. Прошлые задачи и отметки о выполнении сохраняются.",
+      "Дать остановить весь шаблон с сегодняшнего дня. Прошлые задачи и отметки о выполнении сохраняются.",
+      "Дать убрать только весь шаблон вместе с задачами из него, после подтверждения."
+    ],
+    "recommended": 0
+  }
+];
+
+    const storageKey = 'weekly-planner-anketa-v2';
+    const form = document.getElementById('survey');
+    const container = document.getElementById('questions');
+    const status = document.getElementById('status');
+    const storageWarning = document.getElementById('storage-warning');
+    const manualCopy = document.getElementById('manual-copy');
+    const answerText = document.getElementById('answer-text');
+
+    let saved = {};
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      if (stored && typeof stored === 'object') saved = stored;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) storageWarning.hidden = false;
+    }
+
+    function appearancePreview(index) {
+      const preview = document.createElement('span');
+      preview.className = 'preview ' + ['quiet', 'contrast', 'paper'][index];
+      preview.setAttribute('aria-hidden', 'true');
+      const days = [['Пн', 'work'], ['Вт', 'home'], ['Ср', 'luna']];
+      for (const [day, zone] of days) {
+        const cell = document.createElement('span');
+        cell.className = 'preview-day';
+        cell.textContent = day;
+        const task = document.createElement('span');
+        task.className = 'preview-task ' + zone;
+        cell.append(task);
+        preview.append(cell);
+      }
+      return preview;
+    }
+
+    for (const question of questions) {
+      const fieldset = document.createElement('fieldset');
+      const legend = document.createElement('legend');
+      legend.textContent = question.title;
+      fieldset.append(legend);
+
+      question.options.forEach((option, index) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = question.id;
+        radio.value = String(index);
+        radio.required = true;
+        radio.checked = saved[question.id]?.choice === radio.value;
+        const caption = document.createElement('span');
+        caption.textContent = option;
+        if (index === question.recommended) {
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          badge.textContent = 'советую';
+          caption.append(' ', badge);
+        }
+        if (question.id === 'appearance') caption.append(appearancePreview(index));
+        label.append(radio, caption);
+        fieldset.append(label);
+      });
+
+      const comment = document.createElement('textarea');
+      comment.id = comment.name = question.id + '-comment';
+      comment.value = saved[question.id]?.comment ?? '';
+      const commentLabel = document.createElement('label');
+      commentLabel.className = 'comment-label';
+      commentLabel.htmlFor = comment.id;
+      commentLabel.textContent = 'Комментарий (по желанию)';
+      fieldset.append(commentLabel, comment);
+      container.append(fieldset);
+    }
+
+    function readAnswers() {
+      const data = new FormData(form);
+      return Object.fromEntries(questions.map(({ id }) => [
+        id, { choice: data.get(id), comment: data.get(id + '-comment') }
+      ]));
+    }
+
+    form.addEventListener('input', () => {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(readAnswers()));
+        storageWarning.hidden = true;
+      } catch {
+        storageWarning.hidden = false;
+      }
+      status.textContent = '';
+      manualCopy.hidden = true;
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const answers = readAnswers();
+      const sections = questions.map(({ id, title, options }, index) => {
+        const { choice, comment } = answers[id];
+        return [
+          (index + 1) + '. ' + title,
+          'Ответ: ' + options[Number(choice)],
+          'Комментарий: ' + (comment.trim() || '—')
+        ].join('\n');
+      });
+      answerText.value = ['Планировщик — оформление и уточнения', ...sections].join('\n\n');
+      try {
+        await navigator.clipboard.writeText(answerText.value);
+        manualCopy.hidden = true;
+        status.textContent = 'Ответы скопированы. Вставьте их одним сообщением в чат.';
+      } catch {
+        manualCopy.hidden = false;
+        answerText.focus();
+        answerText.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          // The selected text remains available for manual copying.
+        }
+        status.textContent = copied
+          ? 'Ответы скопированы. Вставьте их одним сообщением в чат.'
+          : 'Браузер не разрешил автоматическое копирование. Нажмите Ctrl+C, чтобы скопировать выделенный текст.';
+      }
+    });
+  </script>
+</body>
+</html>

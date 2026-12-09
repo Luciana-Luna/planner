@@ -1,0 +1,149 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --paper: #f7f2ea;
+  --ink: #312822;
+  --muted: #6e6056;
+  --line: #ded4c8;
+  --wine: #7b1e2f;
+  --emerald: #1b5e4f;
+  --gold: #c9a84c;
+  --gold-ink: #3a2e1a;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    linear-gradient(119deg, transparent 13%, #fff9 38%, transparent 65%),
+    linear-gradient(146deg, #eadace60, transparent 48%, #d8bda245),
+    var(--paper);
+}
+
+.planner { max-width: 90rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3.5rem); }
+.page-header, .week-toolbar, .dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.page-header { padding-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 3.8vw, 3rem); letter-spacing: -0.045em; line-height: 1.08; }
+h2 { font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+
+button, input, select, textarea { font: inherit; }
+button {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fffdf9;
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+.primary { border-color: var(--wine); background: var(--wine); color: white; font-weight: 650; }
+.primary:hover { border-color: #56202b; background: #56202b; }
+#add-task { padding-inline: 1rem; white-space: nowrap; }
+#add-task span { margin-inline-end: 0.25rem; }
+.week-toolbar { margin-block: 1.25rem 0.85rem; }
+.week-title { font-family: var(--mono); font-size: clamp(0.9rem, 1.8vw, 1.2rem); }
+.week-controls { display: flex; gap: 0.35rem; flex-shrink: 0; }
+.week-controls button { min-width: 2.5rem; }
+#previous-week, #next-week { padding-block: 0; font-size: 1.5rem; }
+#day-picker { display: none; }
+
+.week-grid { border: 1px solid var(--line); border-radius: 0.8rem; background: #fffdf9ee; }
+.week-row { display: grid; grid-template-columns: 7rem repeat(7, minmax(0, 1fr)); }
+.week-row + .week-row { border-top: 1px solid var(--line); }
+.week-row > * + * { border-left: 1px solid var(--line); }
+.week-header > * { padding: 0.8rem 0.55rem; }
+.day-header { text-align: center; font-size: 0.86rem; font-weight: 650; }
+.day-header time { display: block; margin-top: 0.2rem; color: var(--muted); }
+time, input[type="date"], input[type="time"] { font-family: var(--mono); }
+.row-label { padding: 0.8rem 0.55rem; color: var(--muted); font-size: 0.83rem; font-weight: 650; }
+.week-cell { display: flex; flex-direction: column; gap: 0.35rem; min-height: 6.1rem; padding: 0.4rem; }
+.week-cell[data-today], .day-header[data-today] { background: #f1e7da75; }
+.day-header[data-today] time { color: var(--wine); text-decoration: underline; text-underline-offset: 0.35em; }
+
+.freelance { background: var(--wine); color: white; }
+.home { background: var(--emerald); color: white; }
+.luna { background: var(--gold); color: var(--gold-ink); }
+.task-card {
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.task-card:hover { border-color: currentColor; }
+.task-card > strong { font-size: 0.9rem; line-height: 1.25; }
+.task-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; font-size: 0.72rem; }
+.zone-legend { display: flex; gap: 1rem; flex-wrap: wrap; list-style: none; padding: 0; color: var(--muted); font-size: 0.83rem; }
+.zone-legend li { display: flex; align-items: center; gap: 0.4rem; }
+.zone-swatch { width: 0.65rem; height: 0.65rem; border-radius: 0.2rem; }
+
+dialog {
+  width: min(100% - 1.5rem, 32rem);
+  max-height: 90vh;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: #fffdf9;
+  color: var(--ink);
+}
+dialog::backdrop { background: #2f211d70; }
+.dialog-heading { align-items: start; margin-bottom: 0.85rem; }
+#close-dialog { min-width: 2.5rem; font-size: 1.25rem; }
+.form-fields { display: grid; gap: 0.7rem; margin-bottom: 0.7rem; }
+.schedule-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+label { display: grid; gap: 0.3rem; min-width: 0; font-size: 0.87rem; font-weight: 600; }
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #a69788;
+  border-radius: 0.4rem;
+  background: white;
+  color: var(--ink);
+}
+.checkbox { display: flex; align-items: center; }
+.checkbox input { width: auto; min-height: 1.1rem; accent-color: var(--wine); }
+textarea { resize: vertical; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1rem; }
+.detail-meta { color: var(--muted); }
+.detail-note { margin-top: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.quiet-danger { color: var(--wine); }
+.warning { margin-block: 0.75rem; color: var(--wine); }
+
+@media (width < 960px) {
+  #day-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; margin-bottom: 0.7rem; }
+  #day-picker button { display: grid; justify-items: center; gap: 0.15rem; padding-inline: 0.1rem; font-size: 0.82rem; }
+  #day-picker button[aria-pressed="true"] { border-color: var(--wine); background: #f4e8e6; color: var(--wine); }
+  #day-picker button[aria-current="date"] time { text-decoration: underline; text-underline-offset: 0.2em; }
+  .week-row { grid-template-columns: 6rem minmax(0, 1fr); }
+  .week-row > [data-date]:not([data-active]) { display: none; }
+  .week-cell { min-height: 5.5rem; }
+  .week-header > [data-active] { text-align: start; }
+  .week-header time { display: inline; margin-inline-start: 0.35rem; }
+}
+
+@media (width < 560px) {
+  .page-header { align-items: flex-start; flex-direction: column; gap: 0.8rem; padding-bottom: 1rem; }
+  .week-toolbar { gap: 0.5rem; }
+  .week-controls { gap: 0.2rem; }
+  .week-controls button { padding-inline: 0.45rem; min-width: 2rem; }
+}
